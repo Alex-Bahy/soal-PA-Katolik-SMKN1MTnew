@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CBT - SMKN 1 Maluku Tengah</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0B3C5D; 
+      --secondary: #1F77B4; 
+      --accent: #F39C12; 
+      --bg: #f0f2f5;
+    }
+    body { 
+      font-family: 'Poppins', sans-serif; 
+      background: var(--bg); 
+      color: #1a1a1a; 
+      overflow-x: hidden; 
+    }
+    
+    /* Login & UI Styling */
+    .login-box { 
+      max-width: 450px; 
+      margin: 80px auto; 
+      background: white; 
+      padding: 40px; 
+      border-radius: 20px; 
+      box-shadow: 0 15px 35px rgba(0,0,0,0.1); 
+      border-top: 6px solid var(--accent); 
+    }
+    .school-logo { 
+      width: 100px; 
+      height: 100px;
+      display: block; 
+      margin: 0 auto 20px;
+      object-fit: contain;
+    }
+    
+    .header-exam { 
+      background: var(--primary); 
+      color: white; 
+      padding: 15px 20px; 
+      position: sticky; 
+      top: 0; 
+      z-index: 1000; 
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+      border-bottom: 4px solid var(--accent); 
+    }
+    .timer-badge { 
+      background: rgba(255,255,255,0.2); 
+      padding: 8px 15px; 
+      border-radius: 50px; 
+      font-weight: bold; 
+      border: 1px solid rgba(255,255,255,0.3); 
+    }
+
+    .question-card { 
+      background: white; 
+      padding: 30px; 
+      border-radius: 16px; 
+      margin: 30px auto; 
+      max-width: 850px; 
+      box-shadow: 0 8px 25px rgba(0,0,0,0.05); 
+    }
+    .option-item { 
+      border: 2px solid #eef0f2; 
+      border-radius: 12px; 
+      padding: 15px; 
+      margin-bottom: 12px; 
+      cursor: pointer; 
+      transition: 0.3s; 
+      display: flex; 
+      align-items: center; 
+    }
+    .option-item:hover { 
+      background: #f0f7ff; 
+      border-color: var(--secondary); 
+    }
+    .option-item.selected { 
+      background: var(--primary); 
+      color: white; 
+      border-color: var(--primary); 
+      font-weight: 600; 
+    }
+    
+    .btn-action { 
+      border-radius: 12px; 
+      padding: 12px 30px; 
+      font-weight: bold; 
+      transition: 0.3s; 
+    }
+    .btn-primary { 
+      background: var(--primary); 
+      border: none; 
+    }
+    .btn-primary:hover { 
+      background: var(--secondary); 
+      transform: translateY(-2px); 
+    }
+
+    /* Responsive Font */
+    @media (max-width: 576px) {
+      .header-title { font-size: 0.9rem; }
+      #timer { font-size: 0.9rem; }
+      .question-card { padding: 20px; margin: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="loginPage" class="container">
+  <div class="login-box text-center">
+    <!-- Ganti dengan logo sekolah Anda -->
+    <img src="logo.png" alt="Logo SMKN 1 Malteng" class="school-logo" onerror="this.src='https://via.placeholder.com/120/0B3C5D/FFFFFF?text=SMKN1'">
+    <h4 class="fw-bold mb-1">SMK NEGERI 1</h4>
+    <p class="text-muted small mb-4">MALUKU TENGAH</p>
+    <div class="mb-3 text-start">
+      <label class="small fw-bold">Nama Lengkap Siswa</label>
+      <input type="text" id="username" class="form-control p-3" placeholder="Masukkan Nama">
+    </div>
+    <div class="mb-4 text-start">
+      <label class="small fw-bold">Password</label>
+      <input type="password" id="password" class="form-control p-3" placeholder="Default: 1234">
+    </div>
+    <button onclick="handleLogin()" class="btn btn-primary btn-action w-100">MULAI AKSES</button>
+  </div>
+</div>
+
+<div id="instructionPage" class="container d-none py-5">
+  <div class="question-card">
+    <h3 class="fw-bold text-center mb-4">PETUNJUK UJIAN</h3>
+    <div class="alert alert-info">Halo, <strong id="studentName"></strong>. Harap baca instruksi dengan teliti!</div>
+    <ul class="list-group list-group-flush mb-4">
+      <li class="list-group-item">1. Waktu pengerjaan adalah <strong>45 Menit</strong>.</li>
+      <li class="list-group-item">2. Dilarang <strong>Pindah Tab, Minimize, atau Membuka Aplikasi lain</strong>.</li>
+      <li class="list-group-item">3. Sistem mendeteksi <strong>Split Screen</strong>. Jika dilakukan, ujian akan dianggap selesai.</li>
+      <li class="list-group-item">4. Soal akan tampil satu per satu secara acak.</li>
+    </ul>
+    <button onclick="startExam()" class="btn btn-primary btn-action w-100">SAYA MENGERTI, MULAI UJIAN</button>
+  </div>
+</div>
+
+<div id="examPage" class="d-none">
+  <div class="header-exam">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div class="header-title fw-bold">PA KATOLIK - XII</div>
+      <div id="timer" class="timer-badge">45:00</div>
+    </div>
+  </div>
+  
+  <div class="container">
+    <div class="question-card">
+      <div id="qArea"></div>
+      <div class="d-flex justify-content-between mt-4">
+        <button id="btnPrev" onclick="move(-1)" class="btn btn-outline-secondary btn-action">Sebelumnya</button>
+        <button id="btnNext" onclick="move(1)" class="btn btn-primary btn-action">Berikutnya</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="resultPage" class="container d-none py-5 text-center">
+  <div class="question-card p-5">
+    <h2 class="fw-bold text-success mb-3">UJIAN SELESAI</h2>
+    <hr>
+    <p class="mb-1">Nilai Akhir Anda:</p>
+    <div id="finalScore" class="display-1 fw-bold mb-3" style="color: var(--primary)">0</div>
+    <div id="cheatAlert" class="text-danger fw-bold mb-4"></div>
+    <p class="text-muted">Data Anda telah tersimpan.</p>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
